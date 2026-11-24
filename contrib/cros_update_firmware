@@ -123,7 +123,7 @@ update_firmware() {
   ebuild="${base}/chromeos-firmware-${board}/chromeos-firmware-${board}-9999.ebuild"
   srcuris="${base}/chromeos-firmware-${board}/files/srcuris"
   proj_srcuris="${base}/chromeos-firmware-${board}/files/${project}.srcuris"
-  yaml_config="/build/${board}/usr/share/chromeos-config/yaml/config.yaml"
+  yaml_config="/build/${board}/build/share/chromeos-config/yaml/config.yaml"
 
   # Check project config repo exists -- if so generate the config first.
   if [[ -d "${GCLIENT_ROOT}/src/project/${board}" ]]; then
