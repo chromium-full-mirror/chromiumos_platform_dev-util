@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -59,7 +60,7 @@ func (m *monitor) checkStatus(ctx context.Context, pid string) error {
 		return nil
 	} else if strings.Contains(err.Error(), noPerfStatus) {
 		log.Println("No running perf found on the DUT. Will need to restart it.")
-		return fmt.Errorf(needRestart)
+		return errors.New(needRestart)
 	} else if strings.Contains(err.Error(), noConnStatus) {
 		log.Println("Warning received status 42 while during health check.")
 		return nil

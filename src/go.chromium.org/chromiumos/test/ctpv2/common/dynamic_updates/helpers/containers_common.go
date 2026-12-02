@@ -65,11 +65,7 @@ func NewCacheServerContainer() *builders.ContainerBuilder {
 	)
 	container.SetCustomTemplate(&api.Template{
 		Container: &api.Template_CacheServer{
-			CacheServer: &api.CacheServerTemplate{
-				ApplicationDefaultCredentials: &api.CacheServerTemplate_ServiceAccountKeyfile{
-					ServiceAccountKeyfile: "/creds/service_accounts/service-account-chromeos.json",
-				},
-			},
+			CacheServer: &api.CacheServerTemplate{},
 		},
 	})
 

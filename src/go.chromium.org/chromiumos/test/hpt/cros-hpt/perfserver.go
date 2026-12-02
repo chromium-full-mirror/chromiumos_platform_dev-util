@@ -119,7 +119,11 @@ func (ps *perfServer) setupDUTConnection(dutIP string) (api.DutServiceClient, er
 }
 
 func (ps *perfServer) setupPublisher(ctx context.Context, topic, project, credsFile string) (*common.Publisher, error) {
-	pubsubClient, err := pubsub.NewClient(ctx, project, option.WithCredentialsFile(credsFile))
+	var opts []option.ClientOption
+	if credsFile != "" {
+		opts = append(opts, option.WithCredentialsFile(credsFile))
+	}
+	pubsubClient, err := pubsub.NewClient(ctx, project, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -133,9 +137,18 @@ func (ps *perfServer) setupPublisher(ctx context.Context, topic, project, credsF
 // Additionally, this makes sure we have an active connection to the DUT.
 func (ps *perfServer) setupPerfCollector(ctx context.Context, msg *api.GenericMessage) (*perfCollector, error) {
 	args := msg.GetValues()
-	credentialsFile := string(args["authTokenFilePath"].GetValue())
+	var credentialsFile string
+	if v, ok := args["authTokenFilePath"]; ok {
+		credentialsFile = string(v.GetValue())
+	}
 
-	sc, err := storage.NewStorageClientWithCredsFile(ctx, credentialsFile)
+	var sc *storage.StorageClient
+	var err error
+	if credentialsFile != "" {
+		sc, err = storage.NewStorageClientWithCredsFile(ctx, credentialsFile)
+	} else {
+		sc, err = storage.NewStorageClientWithDefaultAccount(ctx)
+	}
 	if err != nil {
 		return nil, err
 	}

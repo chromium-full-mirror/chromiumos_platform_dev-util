@@ -14,12 +14,16 @@ else
   mkdir -p "${TF_KEY_FILE_DIR}"
   # shellcheck disable=SC2154
   echo "Checking JSON_KEY_PATH variable [=${JSON_KEY_PATH}]."
-  if [[ -f "${JSON_KEY_PATH}" ]]; then
+  if [[ -n "${JSON_KEY_PATH}" && -f "${JSON_KEY_PATH}" ]]; then
     cp "${JSON_KEY_PATH}" "${TF_KEY_FILE}"
   fi
 fi
-export GOOGLE_APPLICATION_CREDENTIALS="${TF_KEY_FILE}"
-export APE_API_KEY="${TF_KEY_FILE}"
+if [[ -f "${TF_KEY_FILE}" ]]; then
+  export GOOGLE_APPLICATION_CREDENTIALS="${TF_KEY_FILE}"
+  export APE_API_KEY="${TF_KEY_FILE}"
+else
+  unset GOOGLE_APPLICATION_CREDENTIALS APE_API_KEY
+fi
 
 # Set adb vendor keys
 ADB_VENDOR_KEYS=$(find /tradefed/android_vendor_keys/ -name ".adb_key*" | tr '\n' ':')

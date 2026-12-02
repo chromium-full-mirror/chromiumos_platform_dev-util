@@ -32,6 +32,7 @@ type ContainerBuilder struct {
 	ContainerTemplate *api.Template
 	DynamicDeps       []*api.DynamicDep
 	AdditionalVolumes []string
+	Env               []string
 	Network           string
 }
 
@@ -45,6 +46,7 @@ func NewContainerBuilder(contId, imageKey, imagePath, artifactDir, cmd string) *
 		Cmd:                  cmd,
 		DynamicDeps:          []*api.DynamicDep{},
 		AdditionalVolumes:    []string{},
+		Env:                  []string{},
 	}
 }
 
@@ -67,6 +69,10 @@ func (builder *ContainerBuilder) SetAdditionalVolumes(volumes []string) {
 	builder.AdditionalVolumes = append(builder.AdditionalVolumes, volumes...)
 }
 
+func (builder *ContainerBuilder) SetEnv(env []string) {
+	builder.Env = append(builder.Env, env...)
+}
+
 // Build constructs the container request from the information
 // provided to the ContainerBuilder.
 func (builder *ContainerBuilder) Build() *api.ContainerRequest {
@@ -87,6 +93,7 @@ func (builder *ContainerBuilder) Build() *api.ContainerRequest {
 					BinaryArgs:        binaryArgs,
 					DockerArtifactDir: builder.ContainerArtifactDir,
 					AdditionalVolumes: append(builder.AdditionalVolumes, CommonContainerVolumes()...),
+					Env:               builder.Env,
 				},
 			},
 		}

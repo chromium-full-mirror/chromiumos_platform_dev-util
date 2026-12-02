@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"cloud.google.com/go/bigquery"
-	"google.golang.org/api/option"
 
 	"go.chromium.org/chromiumos/test/pre_process/cmd/pre-process/structs"
 
@@ -20,15 +19,13 @@ import (
 
 const dataset = "analytics"
 const resultsTable = "FlakeReportTestv2"
-const saProject = "chromeos-bot"
+const saProject = "chromeos-test-platform-data"
 const tableProject = "chromeos-test-platform-data"
-const saFile = "/creds/service_accounts/service-account-chromeos.json"
 
 // QueryForResults will query the Flake  tables to find the history for tests.
 func QueryForResults(variant string, milestone string) (*bigquery.RowIterator, error) {
 	ctx := context.Background()
-	c, err := bigquery.NewClient(ctx, saProject,
-		option.WithCredentialsFile(saFile))
+	c, err := bigquery.NewClient(ctx, saProject)
 	if err != nil {
 		return nil, fmt.Errorf("unable to make bq client %s", err)
 	}
@@ -49,8 +46,7 @@ func QueryForResults(variant string, milestone string) (*bigquery.RowIterator, e
 // insertRows demonstrates inserting data into a table using the streaming insert mechanism.
 func insertRows(filteredTests []*Entry) error {
 	ctx := context.Background()
-	client, err := bigquery.NewClient(ctx, tableProject,
-		option.WithCredentialsFile(saFile))
+	client, err := bigquery.NewClient(ctx, tableProject)
 	if err != nil {
 		return fmt.Errorf("bigquery.NewClient: %w", err)
 	}

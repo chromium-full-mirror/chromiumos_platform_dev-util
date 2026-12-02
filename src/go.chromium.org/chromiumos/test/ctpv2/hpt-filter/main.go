@@ -31,7 +31,6 @@ const (
 	versionPath     = "active_version/brya"
 	versionFile     = "current.json"
 	hptRoot         = "/tmp/cros-hpt"
-	authTokenFile   = "/creds/service_accounts/service-account-chromeos.json"
 	gsPrefix        = "gs://"
 	archiveBucket   = "chromeos-image-archive"
 	perfProject     = "google.com:cr-code-cov-merger"
@@ -77,6 +76,7 @@ func hptGenerator(av *ActiveVersion) *generators.GenericTaskGenerator {
 		"/tmp/cros-hpt",
 		"cros-hpt server -port 0",
 	)
+	hptContainer.SetEnv([]string{"USE_GCE_METADATA=True"})
 
 	// Insert cros-hpt after last provisioning and last test executed step.
 	// We need to start and run cros-hpt container after provisioning.
@@ -93,14 +93,13 @@ func hptGenerator(av *ActiveVersion) *generators.GenericTaskGenerator {
 	}
 
 	inputs := map[string]proto.Message{
-		"authTokenFilePath": structpb.NewStringValue(authTokenFile),
-		"board":             structpb.NewStringValue(av.Board),
-		"version":           structpb.NewStringValue(av.Version),
-		"snapshotVersion":   structpb.NewStringValue(av.SnapshotVersion),
-		"projectId":         structpb.NewStringValue(perfProject),
-		"topicId":           structpb.NewStringValue(perfTopic),
-		"bucket":            structpb.NewStringValue(perfBucket),
-		"dutIP":             &labapi.IpEndpoint{},
+		"board":           structpb.NewStringValue(av.Board),
+		"version":         structpb.NewStringValue(av.Version),
+		"snapshotVersion": structpb.NewStringValue(av.SnapshotVersion),
+		"projectId":       structpb.NewStringValue(perfProject),
+		"topicId":         structpb.NewStringValue(perfTopic),
+		"bucket":          structpb.NewStringValue(perfBucket),
+		"dutIP":           &labapi.IpEndpoint{},
 	}
 
 	// Start cros-hpt container after provisioning and stop after running the tests.
@@ -129,7 +128,7 @@ func hptGenerator(av *ActiveVersion) *generators.GenericTaskGenerator {
 
 func executor(req *api.InternalTestplan, log *log.Logger, commonParams *server.CommonFilterParams) (*api.InternalTestplan, error) {
 	ctx := context.Background()
-	gsClient, err := storage.NewGSClient(ctx, authTokenFile)
+	gsClient, err := storage.NewGSClient(ctx, "")
 	if err != nil {
 		return nil, err
 	}

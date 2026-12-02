@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -77,5 +78,25 @@ func TestGetVersion(t *testing.T) {
 		if !cmp.Equal(av, tc.wantAv) {
 			t.Errorf("TestGetVersion() = %+v, want %+v", av, tc.wantAv)
 		}
+	}
+}
+
+func TestHptGenerator_UsesADC(t *testing.T) {
+	av := &ActiveVersion{
+		Board:           "brya",
+		Version:         "R123",
+		SnapshotVersion: "R123/456",
+	}
+	gen := hptGenerator(av)
+	if len(gen.ContainerBuilders) != 1 {
+		t.Fatalf("len(ContainerBuilders) = %d, want 1", len(gen.ContainerBuilders))
+	}
+	req := gen.ContainerBuilders[0].Build()
+	env := req.GetContainer().GetGeneric().GetEnv()
+	if !slices.Contains(env, "USE_GCE_METADATA=True") {
+		t.Errorf("Generic.Env = %v, want USE_GCE_METADATA=True", env)
+	}
+	if _, hasAuthToken := gen.Start.StaticInputs["authTokenFilePath"]; hasAuthToken {
+		t.Errorf("Start.StaticInputs unexpectedly contains authTokenFilePath")
 	}
 }
